@@ -1,0 +1,38 @@
+body { background-color: #f5f5f5; }
+.table th, .table td { vertical-align: middle; }
+.section-title { font-size: 1.2rem; font-weight: bold; color: #0d6efd; margin: 1.5rem 0 0.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #0d6efd; }
+.category-group-title { font-weight: 600; background-color: #e9ecef; }
+.hidden-row { display: none; }
+.hidden-row.visible { display: table-row; }
+.summary-box { background: white; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+.summary-box h6 { color: #6c757d; margin-bottom: 1rem; }
+.summary-number { font-size: 1.5rem; font-weight: bold; color: #0d6efd; }
+.text-total { font-size: 1.3rem; font-weight: bold; }
+.footer-totals { background: white; border: 2px solid #0d6efd; border-radius: 0.5rem; padding: 1.5rem; margin-top: 2rem; }
+input[type="number"] { min-width: 80px; }
+input[readonly] { background-color: #f1f3f5; cursor: default; }
+.hidden-item td { color: #adb5bd; font-style: italic; }
+tr.cat-group-0 > td, tr.cat-group-0 > th { background-color: #d6eaf8 !important; }
+tr.cat-group-1 > td, tr.cat-group-1 > th { background-color: #d5f5d5 !important; }
+tr.cat-group-2 > td, tr.cat-group-2 > th { background-color: #fdebd0 !important; }
+tr.cat-group-3 > td, tr.cat-group-3 > th { background-color: #e8daef !important; }
+
+/* 批次管理模态框 */
+.batch-table { font-size: 0.9rem; }
+.batch-table td { vertical-align: middle; }
+.batch-table .batch-name { word-break: break-all; }
+#batchListArea::-webkit-scrollbar { width: 6px; }
+#batchListArea::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
+
+/* 分类管理：拖动排序 */
+.drag-handle { cursor: grab; color: #adb5bd; user-select: none; line-height: 1; padding: 0.25rem 0.35rem; }
+.drag-handle:active { cursor: grabbing; }
+.cat-card.dragging, .sub-item.dragging { opacity: 0.5; }
+.cat-header { cursor: grab; }
+.cat-header:active { cursor: grabbing; }
+.cat-caret { color: #6c757d; font-size: 0.8rem; }
+.sub-list { border: 1px solid #dee2e6; border-radius: 0.375rem; background: #fff; }
+.sub-item { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f1f3f5; cursor: grab; }
+.sub-item:active { cursor: grabbing; }
+.sub-item:last-child { border-bottom: none; }
+.sub-item:hover { background: #f8f9fa; }

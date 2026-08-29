@@ -1,0 +1,156 @@
+<%- include('partials/header', { activePage: 'data' }) %>
+
+<h4 class="mb-3">数据管理</h4>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Excel 汇总导出</strong></div>
+  <div class="card-body">
+    <p class="text-muted">按日期区间或指定日期，导出汇总统计 Excel（与「区间汇总」页面内容一致）。</p>
+
+    <div class="mb-3">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="exportMode" id="modeRange" value="range" checked onchange="toggleExportMode()">
+        <label class="form-check-label" for="modeRange">按日期区间</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="exportMode" id="modeDates" value="dates" onchange="toggleExportMode()">
+        <label class="form-check-label" for="modeDates">指定日期</label>
+      </div>
+    </div>
+
+    <!-- 区间模式 -->
+    <div id="rangePanel">
+      <div class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label small mb-1 text-muted">开始日期</label>
+          <input type="date" id="expStart" class="form-control" onchange="syncDateRange()">
+        </div>
+        <div class="col-auto">
+          <label class="form-label small mb-1 text-muted">结束日期</label>
+          <input type="date" id="expEnd" class="form-control" onchange="syncDateRange()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 指定日期模式 -->
+    <div id="datesPanel" class="d-none">
+      <div class="mb-2">
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="toggleAllDates(true)">全选</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllDates(false)">清空</button>
+        <span class="text-muted small ms-2" id="dateCount"></span>
+      </div>
+      <div id="dateList" style="max-height:200px; overflow-y:auto; border:1px solid #dee2e6; border-radius:0.375rem; padding:0.5rem;">
+        <div class="text-muted small">加载中…</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary mt-3" id="exportBtn" onclick="exportExcel()">导出 Excel</button>
+  </div>
+</div>
+
+<script>
+function toggleExportMode() {
+  const mode = document.querySelector('input[name="exportMode"]:checked').value;
+  document.getElementById('rangePanel').classList.toggle('d-none', mode !== 'range');
+  document.getElementById('datesPanel').classList.toggle('d-none', mode !== 'dates');
+}
+
+// 开始/结束日期联动：开始日期不能晚于结束日期，否则自动修正并提示
+function syncDateRange() {
+  const startEl = document.getElementById('expStart');
+  const endEl = document.getElementById('expEnd');
+  const start = startEl.value;
+  const end = endEl.value;
+  if (!start || !end) return;
+  if (start > end) {
+    endEl.value = start;
+    alert('开始日期不能晚于结束日期，已将结束日期调整为开始日期');
+  }
+}
+
+let allBillDates = [];
+
+async function loadBillDates() {
+  try {
+    const resp = await fetch('/api/bills');
+    if (!resp.ok) throw new Error('加载账单日期失败');
+    const bills = await resp.json();
+    allBillDates = bills.map(b => b.bill_date);
+    renderDateList();
+  } catch (e) {
+    document.getElementById('dateList').innerHTML = '<div class="text-muted small">加载账单日期失败</div>';
+  }
+}
+
+function renderDateList() {
+  const box = document.getElementById('dateList');
+  if (allBillDates.length === 0) {
+    box.innerHTML = '<div class="text-muted small">暂无账单</div>';
+  } else {
+    // 正序展示
+    box.innerHTML = allBillDates.slice().reverse().map(d => `
+      <div class="form-check">
+        <input class="form-check-input date-checkbox" type="checkbox" value="${d}" id="dc-${d}">
+        <label class="form-check-label" for="dc-${d}">${d}</label>
+      </div>`).join('');
+  }
+  updateDateCount();
+}
+
+function updateDateCount() {
+  const checked = document.querySelectorAll('.date-checkbox:checked').length;
+  document.getElementById('dateCount').textContent = checked > 0 ? `已选 ${checked} 个日期` : '';
+}
+
+function toggleAllDates(select) {
+  document.querySelectorAll('.date-checkbox').forEach(c => { c.checked = select; });
+  updateDateCount();
+}
+
+async function exportExcel() {
+  const mode = document.querySelector('input[name="exportMode"]:checked').value;
+  let url = '/api/data/export-summary?mode=' + mode;
+  if (mode === 'range') {
+    const start = document.getElementById('expStart').value;
+    const end = document.getElementById('expEnd').value;
+    if (!start || !end) return alert('请选择开始和结束日期');
+    if (start > end) return alert('开始日期不能晚于结束日期');
+    url += `&start=${start}&end=${end}`;
+  } else {
+    const checked = [...document.querySelectorAll('.date-checkbox:checked')].map(c => c.value);
+    if (checked.length === 0) return alert('请选择至少一个日期');
+    checked.forEach(d => url += `&dates=${encodeURIComponent(d)}`);
+  }
+
+  const btn = document.getElementById('exportBtn');
+  btn.disabled = true;
+  btn.textContent = '导出中…';
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || '导出失败');
+    }
+    const blob = await resp.blob();
+    const cd = resp.headers.get('Content-Disposition') || '';
+    const match = cd.match(/filename\*=UTF-8''([^;]+)/);
+    const filename = match ? decodeURIComponent(match[1]) : 'summary.xlsx';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '导出 Excel';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadBillDates);
+</script>
+
+<%- include('partials/footer') %>

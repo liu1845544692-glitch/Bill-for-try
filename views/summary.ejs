@@ -1,0 +1,147 @@
+<%- include('partials/header', { activePage: 'summary' }) %>
+
+<h4 class="mb-3">区间汇总</h4>
+
+<div class="row mb-3 justify-content-center text-center">
+  <div class="col-auto">
+    <label for="startDate" class="form-label">开始日期</label>
+    <input type="date" id="startDate" class="form-control" onchange="syncDateRange()">
+  </div>
+  <div class="col-auto">
+    <label for="endDate" class="form-label">结束日期</label>
+    <input type="date" id="endDate" class="form-control" onchange="syncDateRange()">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary" onclick="loadSummary()">查询</button>
+  </div>
+</div>
+
+<div id="summaryContent" class="d-none">
+  <div class="card mb-4"><div class="card-header bg-primary text-white"><strong>收货支出汇总</strong></div>
+    <div class="card-body p-0"><div id="purchaseSummary"></div></div>
+    <div class="card-footer"><strong>收货总重量：</strong><span id="purchaseWeight">0</span> kg &nbsp;&nbsp; <strong>收货支出总额：</strong><span id="purchaseAmount">0</span> 元</div>
+  </div>
+
+  <div class="card mb-4"><div class="card-header bg-info text-white"><strong>运营支出汇总</strong></div>
+    <div class="card-body p-0"><div id="operationSummary"></div></div>
+    <div class="card-footer"><strong>运营支出总额：</strong><span id="operationAmount">0</span> 元</div>
+  </div>
+
+  <div class="card mb-4"><div class="card-header bg-success text-white"><strong>卖货收入汇总</strong></div>
+    <div class="card-body p-0"><div id="salesSummary"></div></div>
+    <div class="card-footer"><strong>卖货收入总额：</strong><span id="salesAmount">0</span> 元</div>
+  </div>
+
+  <div class="footer-totals mb-5">
+    <div class="row text-center">
+      <div class="col-3"><div>区间收货总重量</div><div class="summary-number"><span id="finalPurchaseWeight">0</span> kg</div></div>
+      <div class="col-3"><div>区间收货支出总额</div><div class="summary-number"><span id="finalPurchaseAmount">0</span> 元</div></div>
+      <div class="col-3"><div>区间运营支出总额</div><div class="summary-number"><span id="finalOperationAmount">0</span> 元</div></div>
+      <div class="col-3"><div>区间卖货收入总额</div><div class="summary-number"><span id="finalSalesAmount">0</span> 元</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function applyGroupColors() {
+  const colors = ['#d6eaf8', '#d5f5d5', '#fdebd0', '#e8daef'];
+  document.querySelectorAll('tr[class*="cat-group-"]').forEach(row => {
+    const match = row.className.match(/cat-group-([0-3])/);
+    if (match) {
+      const color = colors[parseInt(match[1], 10)];
+      row.querySelectorAll('td, th').forEach(cell => {
+        cell.style.backgroundColor = color;
+      });
+    }
+  });
+}
+
+// 开始/结束日期联动：开始日期不能晚于结束日期，否则自动修正并提示
+function syncDateRange() {
+  const startEl = document.getElementById('startDate');
+  const endEl = document.getElementById('endDate');
+  const start = startEl.value;
+  const end = endEl.value;
+  if (!start || !end) return;
+  if (start > end) {
+    endEl.value = start;
+    alert('开始日期不能晚于结束日期，已将结束日期调整为开始日期');
+  }
+}
+
+async function loadSummary() {
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+  if (!start || !end) return alert('请选择开始和结束日期');
+  if (start > end) return alert('开始日期不能晚于结束日期');
+
+  const resp = await fetch(`/api/summary?start=${start}&end=${end}`);
+  const data = await resp.json();
+  if (!resp.ok || data.error) return alert(data.error || '查询失败');
+
+  // Purchase summary
+  let html = '<table class="table table-bordered table-sm mb-0"><tr><th>大分类</th><th>小分类</th><th>总重量/kg</th><th>总金额/元</th></tr>';
+  const groups = {};
+  data.purchaseSummary.forEach(r => {
+    if (!groups[r.category_name]) groups[r.category_name] = [];
+    groups[r.category_name].push(r);
+  });
+  let gIdx = 0;
+  for (const [cat, rows] of Object.entries(groups)) {
+    const gCls = `cat-group-${gIdx % 4}`;
+    html += `<tr class="category-group-title ${gCls}"><td colspan="4">${escapeHtml(cat)}</td></tr>`;
+    rows.forEach(r => html += `<tr class="${gCls}"><td></td><td>${escapeHtml(r.subcategory_name)}</td><td>${Number(r.total_weight).toFixed(2)}</td><td>${Number(r.total_amount).toFixed(2)}</td></tr>`);
+    gIdx++;
+  }
+  html += '</table>';
+  document.getElementById('purchaseSummary').innerHTML = html;
+  applyGroupColors();
+
+  // Operation summary
+  html = '<table class="table table-bordered table-sm mb-0"><tr><th>小分类</th><th>总金额/元</th></tr>';
+  data.operationSummary.forEach(r => html += `<tr><td>${escapeHtml(r.subcategory_name)}</td><td>${Number(r.total_amount).toFixed(2)}</td></tr>`);
+  html += '</table>';
+  document.getElementById('operationSummary').innerHTML = html;
+  applyGroupColors();
+
+  // Sales summary
+  html = '<table class="table table-bordered table-sm mb-0"><tr><th>大分类</th><th>小分类</th><th>总金额/元</th></tr>';
+  const sGroups = {};
+  data.salesSummary.forEach(r => {
+    if (!sGroups[r.category_name]) sGroups[r.category_name] = [];
+    sGroups[r.category_name].push(r);
+  });
+  gIdx = 0;
+  for (const [cat, rows] of Object.entries(sGroups)) {
+    const gCls = `cat-group-${gIdx % 4}`;
+    html += `<tr class="category-group-title ${gCls}"><td colspan="3">${escapeHtml(cat)}</td></tr>`;
+    rows.forEach(r => html += `<tr class="${gCls}"><td></td><td>${escapeHtml(r.subcategory_name)}</td><td>${Number(r.total_amount).toFixed(2)}</td></tr>`);
+    gIdx++;
+  }
+  html += '</table>';
+  document.getElementById('salesSummary').innerHTML = html;
+  applyGroupColors();
+
+  // Totals
+  const t = data.totals;
+  const f = v => Number(v).toFixed(2);
+  document.getElementById('purchaseWeight').textContent = f(t.purchase_total_weight);
+  document.getElementById('purchaseAmount').textContent = f(t.purchase_total_amount);
+  document.getElementById('operationAmount').textContent = f(t.operation_expense_total_amount);
+  document.getElementById('salesAmount').textContent = f(t.sales_income_total_amount);
+  document.getElementById('finalPurchaseWeight').textContent = f(t.purchase_total_weight);
+  document.getElementById('finalPurchaseAmount').textContent = f(t.purchase_total_amount);
+  document.getElementById('finalOperationAmount').textContent = f(t.operation_expense_total_amount);
+  document.getElementById('finalSalesAmount').textContent = f(t.sales_income_total_amount);
+
+  document.getElementById('summaryContent').classList.remove('d-none');
+}
+// 转义 & < > " ' 五个字符，同时适用于文本内容与 HTML 属性值
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+
+<%- include('partials/footer') %>

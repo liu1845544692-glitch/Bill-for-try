@@ -1,0 +1,280 @@
+<%- include('partials/header', { activePage: 'categories' }) %>
+
+<h4 class="mb-3">分类管理</h4>
+
+<ul class="nav nav-tabs mb-3" id="catTabs">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#purchaseTab" type="button">收货分类</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#operationTab" type="button">运营支出分类</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#salesTab" type="button">卖货收入分类</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="purchaseTab">
+    <div id="purchaseCategories"></div>
+  </div>
+  <div class="tab-pane fade" id="operationTab">
+    <div id="operationCategories"></div>
+  </div>
+  <div class="tab-pane fade" id="salesTab">
+    <div id="salesCategories"></div>
+  </div>
+</div>
+
+<script>
+let catData = null;
+let expandedCatIds = new Set();
+
+async function loadData() {
+  const resp = await fetch('/api/categories');
+  catData = await resp.json();
+  renderAll();
+}
+loadData();
+
+function renderAll() {
+  const purchaseCats = catData.categories.filter(c => c.category_type === 'purchase_expense');
+  const opCats = catData.categories.filter(c => c.category_type === 'operation_expense');
+  const salesCats = catData.categories.filter(c => c.category_type === 'sales_income');
+
+  document.getElementById('purchaseCategories').innerHTML = renderCategorySection(purchaseCats, 'purchase_expense');
+  document.getElementById('operationCategories').innerHTML = renderCategorySection(opCats, 'operation_expense');
+  document.getElementById('salesCategories').innerHTML = renderCategorySection(salesCats, 'sales_income');
+
+  // 初始化排序：大分类容器 + 每个大分类下的小分类容器
+  initSortable(document.getElementById('purchaseCategories'), persistCategoryOrder);
+  initSortable(document.getElementById('operationCategories'), persistCategoryOrder);
+  initSortable(document.getElementById('salesCategories'), persistCategoryOrder);
+  document.querySelectorAll('.sub-list').forEach(el => initSortable(el, persistSubOrder));
+}
+
+function renderCategorySection(categories, type) {
+  let html = '<div class="text-muted small mb-2">直接拖动卡片头部（或小分类条）可调整顺序；点击大分类名称可展开/收起</div>';
+
+  categories.forEach(cat => {
+    const activeBadge = cat.is_active ? '<span class="badge bg-success">启用</span>' : '<span class="badge bg-secondary">已停用</span>';
+    const expanded = expandedCatIds.has(cat.id);
+    const caret = expanded ? '▾' : '▸';
+
+    html += `<div class="card mb-3 cat-card" data-id="${cat.id}" draggable="true">`;
+    html += `<div class="card-header d-flex justify-content-between align-items-center cat-header">`;
+    html += `<div class="d-flex align-items-center gap-2">`;
+    html += `<span class="drag-handle" title="按住拖动排序">⠿</span>`;
+    html += `<span class="cat-caret">${caret}</span>`;
+    html += `<strong>${escapeHtml(cat.name)}</strong> ${activeBadge}`;
+    html += `</div>`;
+    html += `<div>`;
+    if (type !== 'operation_expense') {
+      html += `<button class="btn btn-sm btn-outline-primary me-1" onclick="editCategory(${cat.id})">编辑大分类</button>`;
+      html += `<button class="btn btn-sm btn-outline-danger me-1" onclick="toggleCategory(${cat.id}, ${cat.is_active})">${cat.is_active ? '停用大分类' : '启用大分类'}</button>`;
+    }
+    html += `<button class="btn btn-sm btn-outline-success" onclick="showAddSub(${cat.id})">新增小分类</button>`;
+    html += `</div></div>`;
+
+    html += `<div class="card-body p-2 sub-list-wrapper" style="${expanded ? '' : 'display:none'}">`;
+    html += `<div class="sub-list">`;
+    const subs = catData.subcategories.filter(s => s.category_id === cat.id);
+    if (subs.length === 0) {
+      html += '<div class="text-muted small px-2 py-2">暂无小分类</div>';
+    }
+    subs.forEach(s => {
+      const subActive = s.is_active ? '<span class="badge bg-success">启用</span>' : '<span class="badge bg-secondary">已停用</span>';
+      html += `<div class="sub-item d-flex justify-content-between align-items-center" data-id="${s.id}" draggable="true">`;
+      html += `<div class="d-flex align-items-center gap-2">`;
+      html += `<span class="drag-handle" title="按住拖动排序">⠿</span>`;
+      html += `<span>${escapeHtml(s.name)}</span> ${subActive}`;
+      html += `</div>`;
+      html += `<div>`;
+      html += `<button class="btn btn-sm btn-outline-primary me-1" onclick="editSubcategory(${s.id})">编辑</button>`;
+      if (s.is_active) {
+        html += `<button class="btn btn-sm btn-outline-danger" onclick="deleteSubcategory(${s.id}, ${s.has_data || false})">删除/停用</button>`;
+      } else {
+        html += `<button class="btn btn-sm btn-outline-success" onclick="activateSubcategory(${s.id})">启用</button>`;
+      }
+      html += `</div></div>`;
+    });
+    html += `</div></div></div>`;
+  });
+
+  if (type !== 'operation_expense') {
+    html += `<button class="btn btn-outline-primary btn-sm my-2" onclick="showAddCategory('${type}')">新增大分类</button>`;
+  }
+
+  return html;
+}
+
+// 点击大分类头部：展开/收起小分类（点击按钮、拖动把手时不触发）
+document.addEventListener('click', (e) => {
+  const header = e.target.closest('.cat-header');
+  if (!header) return;
+  if (e.target.closest('button') || e.target.closest('.drag-handle')) return;
+  const card = header.closest('.cat-card');
+  const id = Number(card.dataset.id);
+  const expanded = !expandedCatIds.has(id);
+  if (expanded) expandedCatIds.add(id); else expandedCatIds.delete(id);
+  const wrapper = card.querySelector('.sub-list-wrapper');
+  if (wrapper) wrapper.style.display = expanded ? '' : 'none';
+  const caret = card.querySelector('.cat-caret');
+  if (caret) caret.textContent = expanded ? '▾' : '▸';
+});
+
+// 原生 HTML5 拖拽排序：仅对 container 的直接子元素生效
+function initSortable(container, onReorder) {
+  if (!container) return;
+  let dragging = null;
+
+  container.addEventListener('dragstart', (e) => {
+    const item = e.target.closest('[draggable="true"]');
+    if (!item || item.parentElement !== container) return;
+    // 从按钮开始不进入拖拽（按钮用于点击操作）；其余区域均可拖
+    if (e.target.closest('button')) { e.preventDefault(); return; }
+    dragging = item;
+    item.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    // Firefox 需要设置 data 才会开始拖拽
+    e.dataTransfer.setData('text/plain', item.dataset.id);
+  });
+
+  container.addEventListener('dragover', (e) => {
+    if (!dragging) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const after = getDragAfterElement(container, e.clientY);
+    if (after == null) container.appendChild(dragging);
+    else container.insertBefore(dragging, after);
+  });
+
+  container.addEventListener('drop', (e) => {
+    if (dragging) e.preventDefault();
+  });
+
+  container.addEventListener('dragend', () => {
+    if (!dragging) return;
+    dragging.classList.remove('dragging');
+    const ids = Array.from(container.querySelectorAll(':scope > [data-id]')).map(el => Number(el.dataset.id));
+    dragging = null;
+    onReorder(ids);
+  });
+}
+
+function getDragAfterElement(container, y) {
+  const els = Array.from(container.querySelectorAll(':scope > [draggable="true"]:not(.dragging)'));
+  return els.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = y - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset) return { offset, element: child };
+    return closest;
+  }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+
+async function persistCategoryOrder(ids) {
+  const resp = await fetch('/api/categories/sort', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids })
+  });
+  if (!resp.ok) { alert('保存大分类顺序失败'); return loadData(); }
+  // 同步本地数据，保持展开状态，避免整页重渲染
+  const orderMap = new Map(ids.map((id, i) => [id, i]));
+  catData.categories.sort((a, b) => (orderMap.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderMap.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+}
+
+async function persistSubOrder(ids) {
+  const resp = await fetch('/api/categories/subcategories/sort', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids })
+  });
+  if (!resp.ok) { alert('保存小分类顺序失败'); return loadData(); }
+  const orderMap = new Map(ids.map((id, i) => [id, i]));
+  catData.subcategories.sort((a, b) => (orderMap.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderMap.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+}
+
+async function saveCategory(id, data) {
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `/api/categories/${id}` : '/api/categories';
+  try {
+    const resp = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const result = await resp.json();
+    if (!resp.ok || result.error) throw new Error(result.error || '操作失败');
+  } catch (e) {
+    alert(e.message);
+  }
+  loadData();
+}
+
+async function toggleCategory(id, isActive) {
+  if (isActive) {
+    if (!confirm('停用大分类会同时停用其下所有小分类，以后新建账单不会出现这些分类。历史数据保留。确定？')) return;
+    const resp = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+    if (!resp.ok) return alert('停用大分类失败');
+  } else {
+    const resp = await fetch(`/api/categories/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ is_active: 1 }) });
+    if (!resp.ok) return alert('启用大分类失败');
+  }
+  loadData();
+}
+
+function showAddCategory(type) {
+  const name = prompt('大分类名称：');
+  if (!name) return;
+  saveCategory(null, { name, category_type: type }).catch(e => alert('操作失败: ' + e.message));
+}
+
+function editCategory(id) {
+  const cat = catData.categories.find(c => c.id === id);
+  if (!cat) return alert('大分类不存在，请刷新后重试');
+  const name = prompt('修改大分类名称：', cat.name);
+  if (!name) return;
+  saveCategory(id, { name, is_active: cat.is_active }).catch(e => alert('操作失败: ' + e.message));
+}
+
+async function showAddSub(catId) {
+  const cat = catData.categories.find(c => c.id === catId);
+  if (!cat) return alert('大分类不存在，请刷新后重试');
+  const name = prompt(`在「${cat.name}」下新增小分类名称：`);
+  if (!name) return;
+  const resp = await fetch(`/api/categories/${catId}/subcategories`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name })
+  });
+  const result = await resp.json();
+  if (!resp.ok || result.error) return alert(result.error || '新增小分类失败');
+  loadData();
+}
+
+async function editSubcategory(id) {
+  const sub = catData.subcategories.find(s => s.id === id);
+  if (!sub) return alert('小分类不存在，请刷新后重试');
+  const name = prompt('修改小分类名称：', sub.name);
+  if (!name) return;
+  const resp = await fetch(`/api/categories/subcategories/${id}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name, is_active: sub.is_active })
+  });
+  const result = await resp.json();
+  if (!resp.ok || result.error) return alert(result.error || '修改小分类失败');
+  loadData();
+}
+
+async function activateSubcategory(id) {
+  const resp = await fetch(`/api/categories/subcategories/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ is_active: 1 }) });
+  const result = await resp.json();
+  if (!resp.ok || result.error) return alert(result.error || '启用失败');
+  loadData();
+}
+
+async function deleteSubcategory(id, hasData) {
+  if (hasData) {
+    if (!confirm('该小分类有数据，无法删除，只能停用。停用后不影响历史数据，但后续新建账单不会生成该分类。确定停用？')) return;
+  } else {
+    if (!confirm('该小分类无数据，将彻底删除。确定删除？')) return;
+  }
+  const resp = await fetch(`/api/categories/subcategories/${id}`, { method: 'DELETE' });
+  const result = await resp.json();
+  if (!resp.ok || result.error) return alert(result.error || '操作失败');
+  loadData();
+}
+
+// 转义 & < > " ' 五个字符，同时适用于文本内容与 HTML 属性值
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+
+<%- include('partials/footer') %>

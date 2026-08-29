@@ -1,0 +1,16 @@
+node_modules/
+
+# Local runtime data and accounting records
+data/*
+!data/.gitkeep
+
+# Local tool and environment settings
+.claude/
+.env
+.env.*
+!.env.example
+
+# Logs and test output
+*.log
+npm-debug.log*
+coverage/

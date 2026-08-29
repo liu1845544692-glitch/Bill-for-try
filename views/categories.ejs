@@ -65,8 +65,9 @@ function renderCategorySection(categories, type) {
     html += `<div>`;
     if (type !== 'operation_expense') {
       html += `<button class="btn btn-sm btn-outline-primary me-1" onclick="editCategory(${cat.id})">编辑大分类</button>`;
-      html += `<button class="btn btn-sm btn-outline-danger me-1" onclick="toggleCategory(${cat.id}, ${cat.is_active})">${cat.is_active ? '停用大分类' : '启用大分类'}</button>`;
+      html += `<button class="btn btn-sm btn-outline-secondary me-1" onclick="toggleCategory(${cat.id}, ${cat.is_active})">${cat.is_active ? '停用大分类' : '启用大分类'}</button>`;
     }
+    html += `<button class="btn btn-sm btn-outline-danger me-1" onclick="deleteCategory(${cat.id})">删除大分类</button>`;
     html += `<button class="btn btn-sm btn-outline-success" onclick="showAddSub(${cat.id})">新增小分类</button>`;
     html += `</div></div>`;
 
@@ -86,9 +87,10 @@ function renderCategorySection(categories, type) {
       html += `<div>`;
       html += `<button class="btn btn-sm btn-outline-primary me-1" onclick="editSubcategory(${s.id})">编辑</button>`;
       if (s.is_active) {
-        html += `<button class="btn btn-sm btn-outline-danger" onclick="deleteSubcategory(${s.id}, ${s.has_data || false})">删除/停用</button>`;
+        html += `<button class="btn btn-sm btn-outline-danger" onclick="deleteSubcategory(${s.id}, ${s.has_data || false})">删除</button>`;
       } else {
         html += `<button class="btn btn-sm btn-outline-success" onclick="activateSubcategory(${s.id})">启用</button>`;
+        html += `<button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteSubcategory(${s.id}, ${s.has_data || false})">删除</button>`;
       }
       html += `</div></div>`;
     });
@@ -201,12 +203,24 @@ async function saveCategory(id, data) {
 async function toggleCategory(id, isActive) {
   if (isActive) {
     if (!confirm('停用大分类会同时停用其下所有小分类，以后新建账单不会出现这些分类。历史数据保留。确定？')) return;
-    const resp = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
-    if (!resp.ok) return alert('停用大分类失败');
+    const resp = await fetch(`/api/categories/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ is_active: 0 }) });
+    const result = await resp.json();
+    if (!resp.ok || result.error) return alert(result.error || '停用大分类失败');
   } else {
     const resp = await fetch(`/api/categories/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ is_active: 1 }) });
-    if (!resp.ok) return alert('启用大分类失败');
+    const result = await resp.json();
+    if (!resp.ok || result.error) return alert(result.error || '启用大分类失败');
   }
+  loadData();
+}
+
+// 删除大分类：无数据可彻底删除；有数据服务端会转停用并提示
+async function deleteCategory(id) {
+  if (!confirm('删除大分类会连同其下所有小分类一起处理。有数据的大分类只能停用（历史数据保留），无数据的大分类将彻底删除。确定？')) return;
+  const resp = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+  const result = await resp.json();
+  if (!resp.ok || result.error) return alert(result.error || '删除大分类失败');
+  if (result.action === 'deactivated') alert('该大分类有数据，已改为停用（历史数据保留）');
   loadData();
 }
 

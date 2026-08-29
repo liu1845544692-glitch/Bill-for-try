@@ -9,7 +9,9 @@
   --surface: #ffffff;
   --text-primary: #1f1f1f;
   --text-secondary: #5f6368;
-  --text-tertiary: #80868b;
+  --text-tertiary: #9aa0a6;
+  --text-input: #202124;
+  --text-readonly: #5f6368;
   --border: #dadce0;
   --border-light: #e8eaed;
   --blue: #0b57d0;
@@ -158,6 +160,7 @@ a:hover { color: var(--blue-hover); }
 .app-card-header {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 .app-card-title {
@@ -215,7 +218,8 @@ a:hover { color: var(--blue-hover); }
 .table-bordered > :not(caption) > * { border-width: 0; }
 .table-bordered > :not(caption) > * > * { border-width: 0 0 1px 0; }
 
-.table thead th {
+/* 表头行使用 <th> 但不在 <thead> 内（JS 生成在 tbody），故用 .table th 匹配 */
+.table th {
   background: #fafbfc;
   color: var(--text-secondary);
   font-size: 12.5px;
@@ -223,6 +227,12 @@ a:hover { color: var(--blue-hover); }
   letter-spacing: 0.01em;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+  text-align: center !important;
+}
+/* 第一列表头（小分类/批次名）保持靠左，与下方数据对齐 */
+.table th:first-child {
+  text-align: left !important;
+  padding-left: 16px;
 }
 
 .table tbody tr:hover > td,
@@ -230,19 +240,38 @@ a:hover { color: var(--blue-hover); }
   background: #f6f8fc;
 }
 
-/* 分组标题行（分类聚合行） */
-.category-group-title > td {
+/* 数据列内容水平居中（输入框、按钮组与表头中心对齐）；第一列靠左
+   表头文字居中于 th、下方控件居中于 td，th 与 td 同列同宽 → 中心线重合 */
+.table td {
+  text-align: center !important;
+}
+.table td:first-child {
+  text-align: left !important;
+}
+/* 输入框占满所在列，使中心线=列中心=表头中心 */
+.table input[type="number"],
+.table input[type="text"],
+.table textarea,
+.table select {
+  display: block;
+  width: 100%;
+}
+
+/* 分组标题行（分类聚合行）：靠左显示 */
+.table .category-group-title > td {
   background: #f1f3f4 !important;
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 13px;
+  text-align: left;
+  padding-left: 16px;
 }
 
 /* 分类着色：极浅背景 + 深色文字（覆盖 JS 内联的较高饱和背景） */
-tr.cat-group-0 > td, tr.cat-group-0 > th { background: #eef3fc !important; color: #174ea6 !important; }
-tr.cat-group-1 > td, tr.cat-group-1 > th { background: #e6f4ea !important; color: #137333 !important; }
-tr.cat-group-2 > td, tr.cat-group-2 > th { background: #fef7e0 !important; color: #b06000 !important; }
-tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color: #681da8 !important; }
+tr.cat-group-0 > td, tr.cat-group-0 > th { background: #eef3fc !important; color: #1557b0 !important; }
+tr.cat-group-1 > td, tr.cat-group-1 > th { background: #e6f4ea !important; color: #0d652d !important; }
+tr.cat-group-2 > td, tr.cat-group-2 > th { background: #fef7e0 !important; color: #a34e00 !important; }
+tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color: #5b21b6 !important; }
 
 /* 隐藏行 */
 .hidden-row { display: none; }
@@ -256,55 +285,200 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
 }
 
 /* ==========================================================================
-   表格内输入框（与表格融为一体）
+   表格内输入框（明显白色可输入区域，与浅色分类背景区分）
    ========================================================================== */
 .table input[type="number"],
-.table input[type="text"] {
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
+.table input[type="text"],
+.table textarea,
+.table select {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background-color: #ffffff !important;
   height: 34px;
   padding: 4px 8px;
   font-size: 14px;
-  color: var(--text-primary);
+  color: var(--text-input);
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   min-width: 72px;
 }
-.table input:hover { background: rgba(60, 64, 67, 0.05); }
-.table input:focus {
-  background: var(--surface);
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.2);
+/* 备注文字居中 */
+.table input.note-input {
+  text-align: center;
+}
+/* hover 只稍微加深边框，不改整体背景 */
+.table input:hover,
+.table textarea:hover,
+.table select:hover {
+  border-color: #9aa6b2;
+  background-color: #ffffff !important;
+}
+.table input:focus,
+.table textarea:focus,
+.table select:focus {
+  background-color: #ffffff !important;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.12);
   outline: none;
 }
-.table input[readonly] {
-  background: rgba(60, 64, 67, 0.04);
-  color: var(--text-secondary);
+/* readonly / disabled：浅灰底 + 浅灰边，与白色可编辑输入框明显区分（仅此场景用浅灰） */
+.table input[readonly],
+.table input[disabled],
+.table textarea[readonly],
+.table select[disabled] {
+  background: #f1f3f4;
+  border-color: #e2e5e9;
+  color: var(--text-readonly);
   cursor: default;
 }
-.table input[readonly]:focus { border-color: transparent; box-shadow: none; }
+.table input[readonly]:focus,
+.table input[disabled]:focus {
+  border-color: #e2e5e9;
+  box-shadow: none;
+  background: #f1f3f4;
+}
 
 /* ==========================================================================
-   表单控件（输入框、日期、select）
+   表单控件（输入框、日期、textarea、select）
    ========================================================================== */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea,
+select,
 .form-control,
 .form-select {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface);
-  color: var(--text-primary);
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: var(--text-input);
   height: 40px;
   padding: 8px 12px;
   font-size: 14px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+input[type="text"]::placeholder,
+input[type="number"]::placeholder,
+input[type="date"]::placeholder,
+textarea::placeholder,
 .form-control::placeholder { color: var(--text-tertiary); }
-.form-control:hover, .form-select:hover { border-color: #bdc1c6; }
-.form-control:focus, .form-select:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.2);
+input[type="text"]:hover,
+input[type="number"]:hover,
+input[type="date"]:hover,
+textarea:hover,
+select:hover,
+.form-control:hover,
+.form-select:hover { border-color: #9aa6b2; background-color: #ffffff; }
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus,
+.form-control:focus,
+.form-select:focus {
+  background-color: #ffffff;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.12);
 }
-.form-control[type="date"] { -webkit-appearance: none; }
+
+/* ==========================================================================
+   日期输入框专用（保留原生 date picker，仅优化视觉）
+   ========================================================================== */
+/* 启用自定义面板后，保持白底可点击（readonly 但不显灰） */
+input[type="date"].dp-enhanced,
+input[type="date"].form-control.dp-enhanced {
+  background-color: #ffffff;
+  cursor: pointer;
+}
+input[type="date"].form-control,
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #ffffff;
+  color: #202124;
+}
+/* 原生日历图标：中性灰、适中大小、间距合理、hover/focus 不突兀 */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  opacity: 0.45;
+  cursor: pointer;
+  margin-left: 6px;
+  padding: 2px;
+  transition: opacity 0.15s ease;
+}
+input[type="date"]:hover::-webkit-calendar-picker-indicator {
+  opacity: 0.7;
+}
+input[type="date"]:focus::-webkit-calendar-picker-indicator {
+  opacity: 0.7;
+}
+/* Firefox / 其他浏览器隐藏默认占位灰字，统一用 placeholder 色 */
+input[type="date"]::-webkit-datetime-edit {
+  color: #202124;
+  padding: 0;
+}
+input[type="date"]:invalid::-webkit-datetime-edit {
+  color: var(--text-tertiary);
+}
+
+/* ==========================================================================
+   日期输入框显示层（自定义“选择日期”占位 / 真实日期，居中显示）
+   ========================================================================== */
+.dp-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  min-width: 150px;
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dp-wrap:hover { border-color: #9aa6b2; }
+.dp-wrap:focus-within {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.12);
+}
+/* 透明 input 铺满 wrapper：持有值、接收点击、触发面板 */
+.dp-wrap input[type="date"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+/* 显示层：无值浅灰，有值深色，居中 */
+.dp-display {
+  flex: 1;
+  text-align: center;
+  color: #9aa0a6;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dp-wrap.has-value .dp-display {
+  color: #202124;
+}
+/* 右侧简洁日历图标（装饰） */
+.dp-wrap::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+}
 
 .form-label {
   color: var(--text-secondary);
@@ -414,6 +588,22 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
   opacity: 0.6;
 }
 
+/* 弱文字按钮（如“显示隐藏项”），低视觉权重 */
+.btn-ghost {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 400;
+  height: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.btn-ghost:hover {
+  background: rgba(60, 64, 67, 0.06);
+  color: var(--text-primary);
+}
+
 /* 小按钮 */
 .btn-sm {
   height: 32px;
@@ -493,11 +683,11 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border-light);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 12px 16px;
   margin-bottom: 20px;
 }
 .toolbar .toolbar-item { display: flex; flex-direction: column; }
@@ -507,11 +697,13 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
   font-weight: 500;
   margin-bottom: 4px;
 }
+/* 查询按钮与日期输入框同高、紧凑 */
+.toolbar .btn { height: 40px; }
 .toolbar-divider {
   width: 1px;
   height: 22px;
   background: var(--border-light);
-  margin: 0 4px;
+  margin: 0 2px;
 }
 
 /* ==========================================================================
@@ -522,6 +714,8 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
   border-bottom: 1px solid var(--border-light);
   gap: 4px;
   margin-bottom: 20px !important;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 .nav-tabs .nav-link {
   border: none;
@@ -625,6 +819,17 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
    ========================================================================== */
 .settings-card .card-body { padding: 24px; }
 .settings-desc { color: var(--text-secondary); font-size: 13.5px; }
+/* 数据管理页内容水平居中 */
+.settings-card .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.settings-card .card-body .toolbar,
+.settings-card .card-body .row {
+  justify-content: center;
+}
 .segmented {
   display: inline-flex;
   background: #f1f3f4;
@@ -648,6 +853,88 @@ tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color
   font-weight: 500;
   box-shadow: var(--shadow-sm);
 }
+
+/* ==========================================================================
+   自定义日期选择面板
+   ========================================================================== */
+.dp-panel {
+  position: absolute;
+  z-index: 1080;
+  width: 268px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(60, 64, 67, 0.16);
+  padding: 10px 12px 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  user-select: none;
+}
+.dp-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+/* 年月下拉 */
+.dp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dp-title select {
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-primary);
+  font-size: 13px;
+  height: 28px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.dp-title select:hover { border-color: var(--border); }
+.dp-title select:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.12);
+  outline: none;
+}
+.dp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+.dp-weekdays span {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  padding: 4px 0;
+}
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+.dp-cell {
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp-cell:hover { background: rgba(60, 64, 67, 0.08); }
+.dp-cell.other { color: var(--text-tertiary); }
+.dp-cell.today { color: var(--blue); font-weight: 600; }
+.dp-cell.selected {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 500;
+}
+.dp-cell.selected:hover { background: var(--blue-hover); }
 
 /* ==========================================================================
    其他

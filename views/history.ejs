@@ -65,9 +65,8 @@
   </div>
 
   <div class="mt-4 mb-5 d-flex flex-wrap align-items-center gap-2">
-    <button class="btn btn-warning" onclick="calculateAll()">计算</button>
     <button class="btn btn-primary" onclick="saveBill()">保存</button>
-    <button class="btn btn-outline-secondary" onclick="toggleShowHidden()">显示已隐藏分类</button>
+    <button class="btn-ghost d-none" id="toggleHiddenBtn" onclick="toggleShowHidden()">显示隐藏项</button>
   </div>
 </div>
 
@@ -193,6 +192,16 @@ function renderAll(items) {
   document.getElementById('salesIncomeArea').innerHTML = html;
   applyGroupColors();
   updateTotals();
+  updateHiddenToggle();
+}
+
+// 根据是否有隐藏项，显示/隐藏“显示隐藏项”按钮
+function updateHiddenToggle() {
+  const btn = document.getElementById('toggleHiddenBtn');
+  if (!btn) return;
+  const hasHidden = allItems.some(i => !i.is_visible);
+  btn.classList.toggle('d-none', !hasHidden);
+  btn.textContent = showingHidden ? '隐藏隐藏项' : '显示隐藏项';
 }
 
 function findItem(id) { return allItems.find(i => i.id === id); }
@@ -271,7 +280,7 @@ async function showItem(id) {
   renderAll(allItems);
 }
 
-function toggleShowHidden() { showingHidden = !showingHidden; const btn = document.querySelector('button[onclick="toggleShowHidden()"]'); if (btn) btn.textContent = showingHidden ? '隐藏已隐藏分类' : '显示已隐藏分类'; renderAll(allItems); }
+function toggleShowHidden() { showingHidden = !showingHidden; renderAll(allItems); }
 // 转义 & < > " ' 五个字符，同时适用于文本内容与 HTML 属性值
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({

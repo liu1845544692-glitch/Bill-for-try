@@ -28,8 +28,12 @@ router.post('/', (req, res) => {
   const validTypes = ['purchase_expense', 'operation_expense', 'sales_income'];
   if (!name || !category_type) return res.status(400).json({ error: '名称和类型必填' });
   if (!validTypes.includes(category_type)) return res.status(400).json({ error: '无效的 category_type' });
-  const cat = categoryModel.createCategory({ name, category_type });
-  res.json(cat);
+  try {
+    const cat = categoryModel.createCategory({ name, category_type });
+    res.json(cat);
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
 });
 
 router.put('/:id', (req, res) => {
@@ -54,8 +58,16 @@ router.put('/:id', (req, res) => {
 });
 
 router.delete('/:id', (req, res) => {
-  categoryModel.deactivateCategoryWithSubs(parseInt(req.params.id, 10));
-  res.json({ success: true });
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: '无效的大分类 ID' });
+  const result = categoryModel.deleteCategory(id);
+  if (result.code === 'NOT_FOUND') return res.status(404).json({ error: result.error });
+  if (result.code === 'HAS_DATA') {
+    // 有数据：不能删除，改为停用，保护历史数据
+    categoryModel.deactivateCategoryWithSubs(id);
+    return res.json({ success: true, action: 'deactivated' });
+  }
+  res.json({ success: true, action: 'deleted' });
 });
 
 router.post('/:id/subcategories', (req, res) => {
@@ -64,8 +76,12 @@ router.post('/:id/subcategories', (req, res) => {
   const category_id = parseInt(req.params.id, 10);
   const category = categoryModel.getCategoryById(category_id);
   if (!category) return res.status(404).json({ error: '大分类不存在' });
-  const sub = subcategoryModel.createSubcategory({ category_id, name });
-  res.json(sub);
+  try {
+    const sub = subcategoryModel.createSubcategory({ category_id, name });
+    res.json(sub);
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
 });
 
 router.put('/subcategories/:id', (req, res) => {

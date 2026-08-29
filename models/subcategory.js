@@ -15,6 +15,10 @@ function createSubcategory({ category_id, name }) {
     const category = db.prepare('SELECT * FROM categories WHERE id = ?').get(category_id);
     if (!category) throw new Error('大分类不存在');
 
+    // 同一大分类下不允许重名的小分类（不同大分类之间允许同名）
+    const dup = db.prepare('SELECT * FROM subcategories WHERE category_id = ? AND name = ?').get(category_id, name);
+    if (dup) throw new Error(`小分类「${name}」在该大分类下已存在，不能重复添加`);
+
     db.prepare(`INSERT INTO subcategories (uuid, category_id, name, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?)`).run(uuid, category_id, name, now, now);
 

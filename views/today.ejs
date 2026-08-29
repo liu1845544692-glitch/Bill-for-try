@@ -77,9 +77,8 @@
   </div>
 
   <div class="mt-4 mb-5 d-flex flex-wrap align-items-center gap-2">
-    <button class="btn btn-warning" onclick="calculateAll()">计算</button>
     <button class="btn btn-primary" onclick="saveBill()">保存</button>
-    <button class="btn btn-outline-secondary" onclick="toggleShowHidden()">显示已隐藏分类</button>
+    <button class="btn-ghost d-none" id="toggleHiddenBtn" onclick="toggleShowHidden()">显示隐藏项</button>
   </div>
 </div>
 
@@ -178,6 +177,16 @@ function renderAll(items) {
   renderOperationExpense(items.filter(i => i.item_type === 'operation_expense'));
   renderSalesIncome(items.filter(i => i.item_type === 'sales_income'));
   updateTotals();
+  updateHiddenToggle();
+}
+
+// 根据是否有隐藏项，显示/隐藏“显示隐藏项”按钮
+function updateHiddenToggle() {
+  const btn = document.getElementById('toggleHiddenBtn');
+  if (!btn) return;
+  const hasHidden = allItems.some(i => !i.is_visible);
+  btn.classList.toggle('d-none', !hasHidden);
+  btn.textContent = showingHidden ? '隐藏隐藏项' : '显示隐藏项';
 }
 
 function renderPurchaseExpense(items) {
@@ -410,8 +419,6 @@ async function showItem(itemId) {
 
 function toggleShowHidden() {
   showingHidden = !showingHidden;
-  const btn = document.querySelector('button[onclick="toggleShowHidden()"]');
-  btn.textContent = showingHidden ? '隐藏已隐藏分类' : '显示已隐藏分类';
   renderAll(allItems);
 }
 

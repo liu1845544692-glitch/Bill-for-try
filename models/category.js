@@ -42,6 +42,9 @@ function createCategory({ name, category_type }) {
   const db = getDB();
   const now = new Date().toISOString();
   const uuid = generateUUID();
+  // 同一类型下不允许重名的大分类
+  const dup = db.prepare('SELECT * FROM categories WHERE name = ? AND category_type = ?').get(name, category_type);
+  if (dup) throw new Error(`大分类「${name}」已存在，不能重复添加`);
   db.prepare(`INSERT INTO categories (uuid, name, category_type, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?)`).run(uuid, name, category_type, now, now);
   return db.prepare('SELECT * FROM categories WHERE uuid = ?').get(uuid);
@@ -97,6 +100,41 @@ function deactivateCategoryWithSubs(id) {
   return db.prepare('SELECT * FROM categories WHERE id = ?').get(id);
 }
 
+// 删除大分类：无数据（重量/金额/备注/批次均为空）时彻底级联删除；
+// 有数据则返回 HAS_DATA，由调用方转停用，保护历史数据
+function deleteCategory(id) {
+  const db = getDB();
+  const category = db.prepare('SELECT * FROM categories WHERE id = ?').get(id);
+  if (!category) return { error: '大分类不存在', code: 'NOT_FOUND' };
+
+  // 该分类下是否有数据（通过子分类的 bill_items / batch_entries）
+  const hasData = db.prepare(`
+    SELECT COUNT(*) as cnt FROM bill_items bi
+    JOIN subcategories s ON s.id = bi.subcategory_id
+    WHERE s.category_id = ? AND (
+      bi.weight != 0 OR bi.amount != 0
+      OR TRIM(COALESCE(bi.note, '')) != ''
+      OR EXISTS (SELECT 1 FROM batch_entries be WHERE be.bill_item_id = bi.id)
+    )
+  `).get(id).cnt > 0;
+
+  if (hasData) return { error: '该大分类下有数据，不能删除，只能停用', code: 'HAS_DATA' };
+
+  db.transaction(() => {
+    const subIds = db.prepare('SELECT id FROM subcategories WHERE category_id = ?').all(id).map(r => r.id);
+    for (const sid of subIds) {
+      db.prepare(`
+        DELETE FROM batch_entries
+        WHERE bill_item_id IN (SELECT id FROM bill_items WHERE subcategory_id = ?)
+      `).run(sid);
+      db.prepare('DELETE FROM bill_items WHERE subcategory_id = ?').run(sid);
+      db.prepare('DELETE FROM subcategories WHERE id = ?').run(sid);
+    }
+    db.prepare('DELETE FROM categories WHERE id = ?').run(id);
+  })();
+  return { success: true };
+}
+
 function activateCategoryWithSubs(id) {
   const db = getDB();
   const now = new Date().toISOString();
@@ -132,4 +170,4 @@ function reorderCategories(ids) {
   return true;
 }
 
-module.exports = { getAllCategories, getCategoryById, createCategory, updateCategory, deactivateCategoryWithSubs, activateCategoryWithSubs, reorderCategories };
+module.exports = { getAllCategories, getCategoryById, createCategory, updateCategory, deactivateCategoryWithSubs, activateCategoryWithSubs, deleteCategory, reorderCategories };

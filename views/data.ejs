@@ -1,20 +1,24 @@
 <%- include('partials/header', { activePage: 'data' }) %>
 
-<h4 class="mb-3">数据管理</h4>
+<h4 class="page-title mb-3">数据管理</h4>
 
-<div class="card mb-3">
-  <div class="card-header"><strong>Excel 汇总导出</strong></div>
+<div class="card mb-3 settings-card">
+  <div class="card-header app-card-header">
+    <span class="app-card-title">Excel 汇总导出</span>
+  </div>
   <div class="card-body">
-    <p class="text-muted">按日期区间或指定日期，导出汇总统计 Excel（与「区间汇总」页面内容一致）。</p>
+    <p class="settings-desc">按日期区间或指定日期，导出汇总统计 Excel（与「区间汇总」页面内容一致）。</p>
 
     <div class="mb-3">
-      <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="exportMode" id="modeRange" value="range" checked onchange="toggleExportMode()">
-        <label class="form-check-label" for="modeRange">按日期区间</label>
-      </div>
-      <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="exportMode" id="modeDates" value="dates" onchange="toggleExportMode()">
-        <label class="form-check-label" for="modeDates">指定日期</label>
+      <div class="segmented">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="exportMode" id="modeRange" value="range" checked onchange="toggleExportMode()">
+          <label class="form-check-label" for="modeRange">按日期区间</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="exportMode" id="modeDates" value="dates" onchange="toggleExportMode()">
+          <label class="form-check-label" for="modeDates">指定日期</label>
+        </div>
       </div>
     </div>
 

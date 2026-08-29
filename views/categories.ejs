@@ -1,6 +1,6 @@
 <%- include('partials/header', { activePage: 'categories' }) %>
 
-<h4 class="mb-3">分类管理</h4>
+<h4 class="page-title mb-3">分类管理</h4>
 
 <ul class="nav nav-tabs mb-3" id="catTabs">
   <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#purchaseTab" type="button">收货分类</button></li>
@@ -48,7 +48,7 @@ function renderAll() {
 }
 
 function renderCategorySection(categories, type) {
-  let html = '<div class="text-muted small mb-2">直接拖动卡片头部（或小分类条）可调整顺序；点击大分类名称可展开/收起</div>';
+  let html = '<div class="text-muted small mb-3">直接拖动卡片头部（或小分类条）可调整顺序；点击大分类名称可展开/收起</div>';
 
   categories.forEach(cat => {
     const activeBadge = cat.is_active ? '<span class="badge bg-success">启用</span>' : '<span class="badge bg-secondary">已停用</span>';

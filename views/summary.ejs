@@ -1,44 +1,67 @@
 <%- include('partials/header', { activePage: 'summary' }) %>
 
-<h4 class="mb-3">区间汇总</h4>
+<h4 class="page-title mb-3">区间汇总</h4>
 
-<div class="row mb-3 justify-content-center text-center">
-  <div class="col-auto">
-    <label for="startDate" class="form-label">开始日期</label>
+<div class="toolbar justify-content-center">
+  <div class="toolbar-item">
+    <label for="startDate" class="toolbar-label">开始日期</label>
     <input type="date" id="startDate" class="form-control" onchange="syncDateRange()">
   </div>
-  <div class="col-auto">
-    <label for="endDate" class="form-label">结束日期</label>
+  <div class="toolbar-item">
+    <label for="endDate" class="toolbar-label">结束日期</label>
     <input type="date" id="endDate" class="form-control" onchange="syncDateRange()">
   </div>
-  <div class="col-auto align-self-end">
+  <div>
     <button class="btn btn-primary" onclick="loadSummary()">查询</button>
   </div>
 </div>
 
 <div id="summaryContent" class="d-none">
-  <div class="card mb-4"><div class="card-header bg-primary text-white"><strong>收货支出汇总</strong></div>
-    <div class="card-body p-0"><div id="purchaseSummary"></div></div>
-    <div class="card-footer"><strong>收货总重量：</strong><span id="purchaseWeight">0</span> kg &nbsp;&nbsp; <strong>收货支出总额：</strong><span id="purchaseAmount">0</span> 元</div>
-  </div>
-
-  <div class="card mb-4"><div class="card-header bg-info text-white"><strong>运营支出汇总</strong></div>
-    <div class="card-body p-0"><div id="operationSummary"></div></div>
-    <div class="card-footer"><strong>运营支出总额：</strong><span id="operationAmount">0</span> 元</div>
-  </div>
-
-  <div class="card mb-4"><div class="card-header bg-success text-white"><strong>卖货收入汇总</strong></div>
-    <div class="card-body p-0"><div id="salesSummary"></div></div>
-    <div class="card-footer"><strong>卖货收入总额：</strong><span id="salesAmount">0</span> 元</div>
-  </div>
-
-  <div class="footer-totals mb-5">
-    <div class="row text-center">
-      <div class="col-3"><div>区间收货总重量</div><div class="summary-number"><span id="finalPurchaseWeight">0</span> kg</div></div>
-      <div class="col-3"><div>区间收货支出总额</div><div class="summary-number"><span id="finalPurchaseAmount">0</span> 元</div></div>
-      <div class="col-3"><div>区间运营支出总额</div><div class="summary-number"><span id="finalOperationAmount">0</span> 元</div></div>
-      <div class="col-3"><div>区间卖货收入总额</div><div class="summary-number"><span id="finalSalesAmount">0</span> 元</div></div>
+  <!-- 核心 Metric Card -->
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="metric-label">区间收货总重量</div>
+      <div class="metric-value"><span id="finalPurchaseWeight">0</span><span class="metric-unit">kg</span></div>
     </div>
+    <div class="metric-card">
+      <div class="metric-label">区间收货支出总额</div>
+      <div class="metric-value"><span id="finalPurchaseAmount">0</span><span class="metric-unit">元</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">区间运营支出总额</div>
+      <div class="metric-value"><span id="finalOperationAmount">0</span><span class="metric-unit">元</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">区间卖货收入总额</div>
+      <div class="metric-value"><span id="finalSalesAmount">0</span><span class="metric-unit">元</span></div>
+    </div>
+  </div>
+
+  <div class="card mb-4 module-strip strip-blue">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-blue"></span>
+      <span class="app-card-title">收货支出汇总</span>
+    </div>
+    <div class="card-body p-0"><div id="purchaseSummary"></div></div>
+    <div class="card-footer app-card-footer"><strong>收货总重量：</strong><span id="purchaseWeight">0</span> kg &nbsp;&nbsp; <strong>收货支出总额：</strong><span id="purchaseAmount">0</span> 元</div>
+  </div>
+
+  <div class="card mb-4 module-strip strip-orange">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-orange"></span>
+      <span class="app-card-title">运营支出汇总</span>
+    </div>
+    <div class="card-body p-0"><div id="operationSummary"></div></div>
+    <div class="card-footer app-card-footer"><strong>运营支出总额：</strong><span id="operationAmount">0</span> 元</div>
+  </div>
+
+  <div class="card mb-4 module-strip strip-green">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-green"></span>
+      <span class="app-card-title">卖货收入汇总</span>
+    </div>
+    <div class="card-body p-0"><div id="salesSummary"></div></div>
+    <div class="card-footer app-card-footer"><strong>卖货收入总额：</strong><span id="salesAmount">0</span> 元</div>
   </div>
 </div>
 

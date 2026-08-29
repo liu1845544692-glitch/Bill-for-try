@@ -1,38 +1,676 @@
-body { background-color: #f5f5f5; }
-.table th, .table td { vertical-align: middle; }
-.section-title { font-size: 1.2rem; font-weight: bold; color: #0d6efd; margin: 1.5rem 0 0.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #0d6efd; }
-.category-group-title { font-weight: 600; background-color: #e9ecef; }
+/* ==========================================================================
+   Google Web App 风格设计系统（Material 3 灵感）
+   在 Bootstrap 基础上做视觉覆盖，不改功能、不改业务 JS
+   ========================================================================== */
+
+:root {
+  /* 颜色 tokens */
+  --bg: #f8fafd;
+  --surface: #ffffff;
+  --text-primary: #1f1f1f;
+  --text-secondary: #5f6368;
+  --text-tertiary: #80868b;
+  --border: #dadce0;
+  --border-light: #e8eaed;
+  --blue: #0b57d0;
+  --blue-hover: #0842a0;
+  --blue-bg: #e8f0fe;
+  --green: #137333;
+  --green-bg: #e6f4ea;
+  --orange: #b06000;
+  --orange-bg: #fef7e0;
+  --red: #b3261e;
+  --red-bg: #fce8e6;
+  --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08);
+  --shadow-md: 0 1px 3px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --nav-h: 64px;
+}
+
+/* ==========================================================================
+   全局
+   ========================================================================== */
+html { -webkit-font-smoothing: antialiased; }
+
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+    "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* 页面容器：限宽居中，保留留白 */
+.container { max-width: 1200px; }
+
+h1, h2, h3, h4, h5, h6 { color: var(--text-primary); font-weight: 500; }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { color: var(--blue-hover); }
+
+/* 通用页面标题 */
+.page-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   顶部导航栏（Google 风格）
+   ========================================================================== */
+.app-navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  min-height: var(--nav-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary) !important;
+  font-size: 17px;
+  font-weight: 500;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.app-logo {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.app-nav {
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.app-nav .nav-item { margin: 0; }
+
+.app-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  margin: 6px 0;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-nav-link:hover {
+  background: rgba(60, 64, 67, 0.06);
+  color: var(--text-primary);
+}
+
+.app-nav-link.active {
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* 移动端折叠按钮 */
+.app-navbar .navbar-toggler {
+  border: none;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+}
+.app-navbar .navbar-toggler:focus { box-shadow: none; }
+.app-navbar .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(60,64,67,0.8)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ==========================================================================
+   Card（Google 风格）
+   ========================================================================== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.card-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 14px 20px;
+  border-radius: var(--radius) var(--radius) 0 0 !important;
+}
+
+.card-body { padding: 20px; }
+
+.card-footer {
+  background: #fafbfc;
+  border-top: 1px solid var(--border-light);
+  padding: 12px 20px;
+  color: var(--text-secondary);
+}
+
+/* 通用 card 标题（替代原彩色 header） */
+.app-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.app-card-footer { font-size: 13.5px; }
+
+/* 业务类型小色点 */
+.type-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.type-dot.type-blue   { background: var(--blue); }
+.type-dot.type-orange { background: var(--orange); }
+.type-dot.type-green  { background: var(--green); }
+
+/* 左侧 3px 色条模块标识 */
+.module-strip { position: relative; }
+.module-strip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+.module-strip.strip-blue::before   { background: var(--blue); }
+.module-strip.strip-orange::before { background: var(--orange); }
+.module-strip.strip-green::before  { background: var(--green); }
+
+/* ==========================================================================
+   表格（Google Sheets / Cloud Console 风格）
+   ========================================================================== */
+.table {
+  --bs-table-bg: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-light);
+  margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+  border-bottom: 1px solid var(--border-light);
+  padding: 11px 14px;
+  vertical-align: middle;
+  background: transparent;
+}
+
+/* 去掉竖向边框 */
+.table-bordered { border: none; }
+.table-bordered > :not(caption) > * { border-width: 0; }
+.table-bordered > :not(caption) > * > * { border-width: 0 0 1px 0; }
+
+.table thead th {
+  background: #fafbfc;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table tbody tr:hover > td,
+.table tbody tr:hover > th {
+  background: #f6f8fc;
+}
+
+/* 分组标题行（分类聚合行） */
+.category-group-title > td {
+  background: #f1f3f4 !important;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* 分类着色：极浅背景 + 深色文字（覆盖 JS 内联的较高饱和背景） */
+tr.cat-group-0 > td, tr.cat-group-0 > th { background: #eef3fc !important; color: #174ea6 !important; }
+tr.cat-group-1 > td, tr.cat-group-1 > th { background: #e6f4ea !important; color: #137333 !important; }
+tr.cat-group-2 > td, tr.cat-group-2 > th { background: #fef7e0 !important; color: #b06000 !important; }
+tr.cat-group-3 > td, tr.cat-group-3 > th { background: #f3e8fd !important; color: #681da8 !important; }
+
+/* 隐藏行 */
 .hidden-row { display: none; }
 .hidden-row.visible { display: table-row; }
-.summary-box { background: white; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
-.summary-box h6 { color: #6c757d; margin-bottom: 1rem; }
-.summary-number { font-size: 1.5rem; font-weight: bold; color: #0d6efd; }
-.text-total { font-size: 1.3rem; font-weight: bold; }
-.footer-totals { background: white; border: 2px solid #0d6efd; border-radius: 0.5rem; padding: 1.5rem; margin-top: 2rem; }
-input[type="number"] { min-width: 80px; }
-input[readonly] { background-color: #f1f3f5; cursor: default; }
-.hidden-item td { color: #adb5bd; font-style: italic; }
-tr.cat-group-0 > td, tr.cat-group-0 > th { background-color: #d6eaf8 !important; }
-tr.cat-group-1 > td, tr.cat-group-1 > th { background-color: #d5f5d5 !important; }
-tr.cat-group-2 > td, tr.cat-group-2 > th { background-color: #fdebd0 !important; }
-tr.cat-group-3 > td, tr.cat-group-3 > th { background-color: #e8daef !important; }
+.hidden-item td { color: var(--text-tertiary) !important; font-style: italic; }
 
-/* 批次管理模态框 */
+/* 表格内容横向滚动（小屏） */
+#purchaseExpenseArea, #operationExpenseArea, #salesIncomeArea,
+#purchaseSummary, #operationSummary, #salesSummary {
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   表格内输入框（与表格融为一体）
+   ========================================================================== */
+.table input[type="number"],
+.table input[type="text"] {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  height: 34px;
+  padding: 4px 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 72px;
+}
+.table input:hover { background: rgba(60, 64, 67, 0.05); }
+.table input:focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.2);
+  outline: none;
+}
+.table input[readonly] {
+  background: rgba(60, 64, 67, 0.04);
+  color: var(--text-secondary);
+  cursor: default;
+}
+.table input[readonly]:focus { border-color: transparent; box-shadow: none; }
+
+/* ==========================================================================
+   表单控件（输入框、日期、select）
+   ========================================================================== */
+.form-control,
+.form-select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-control::placeholder { color: var(--text-tertiary); }
+.form-control:hover, .form-select:hover { border-color: #bdc1c6; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.2);
+}
+.form-control[type="date"] { -webkit-appearance: none; }
+
+.form-label {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   按钮系统
+   ========================================================================== */
+.btn {
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  height: 38px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* 主要按钮：Google Blue 实心 */
+.btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+  color: #fff;
+}
+
+/* 次要：浅灰 / 浅蓝 */
+.btn-outline-secondary {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  background: var(--surface);
+}
+.btn-outline-secondary:hover {
+  background: rgba(60, 64, 67, 0.06);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+.btn-outline-primary {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: var(--surface);
+}
+.btn-outline-primary:hover {
+  background: var(--blue-bg);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn-outline-success {
+  border: 1px solid var(--green);
+  color: var(--green);
+  background: var(--surface);
+}
+.btn-outline-success:hover {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-outline-danger {
+  border: 1px solid var(--red);
+  color: var(--red);
+  background: var(--surface);
+}
+.btn-outline-danger:hover {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* 危险实心：柔和红 */
+.btn-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.btn-danger:hover { background: #8f1d17; border-color: #8f1d17; color: #fff; }
+
+/* 成功实心：柔和绿 */
+.btn-success {
+  background: #1e8e3e;
+  border-color: #1e8e3e;
+  color: #fff;
+}
+.btn-success:hover { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* 原 warning（“计算”等）降级为浅琥珀色，避免高饱和黄 */
+.btn-warning {
+  background: var(--orange-bg);
+  border: 1px solid #f9ab00;
+  color: var(--orange);
+}
+.btn-warning:hover {
+  background: #fee3a0;
+  border-color: #f9ab00;
+  color: var(--orange);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+}
+
+/* 小按钮 */
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Badge / 状态
+   ========================================================================== */
+.badge {
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.badge.bg-success { background: var(--green-bg) !important; color: var(--green); }
+.badge.bg-secondary { background: #f1f3f4 !important; color: var(--text-secondary); }
+.badge.bg-danger { background: var(--red-bg) !important; color: var(--red); }
+
+/* ==========================================================================
+   Metric Card（统计卡片）
+   ========================================================================== */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 4px 0 20px;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.metric-label {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.metric-value {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.metric-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+/* 旧 footer-totals 兼容：仍使用 metric 视觉 */
+.footer-totals {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-top: 8px;
+}
+
+/* 今日统计区域 */
+.today-metrics { margin-top: 4px; }
+
+@media (max-width: 768px) {
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .metric-grid { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Toolbar（日期选择等）
+   ========================================================================== */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.toolbar .toolbar-item { display: flex; flex-direction: column; }
+.toolbar .toolbar-label {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.toolbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-light);
+  margin: 0 4px;
+}
+
+/* ==========================================================================
+   分类管理页（Google 设置风格）
+   ========================================================================== */
+/* Tabs 重设计：浅色 pill / underline */
+.nav-tabs {
+  border-bottom: 1px solid var(--border-light);
+  gap: 4px;
+  margin-bottom: 20px !important;
+}
+.nav-tabs .nav-link {
+  border: none;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  padding: 8px 16px;
+  background: transparent;
+  margin-bottom: 8px;
+}
+.nav-tabs .nav-link:hover { background: rgba(60, 64, 67, 0.06); color: var(--text-primary); }
+.nav-tabs .nav-link.active {
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* 分类卡片：设置列表风格 */
+.cat-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.cat-card .card-header {
+  padding: 12px 16px;
+  background: var(--surface);
+}
+.cat-card .card-header:hover { background: #fafbfc; }
+.cat-card .card-body { padding: 8px; background: #fbfcfe; }
+
+.drag-handle {
+  cursor: grab;
+  color: var(--text-tertiary);
+  user-select: none;
+  line-height: 1;
+  padding: 4px 6px;
+  font-size: 15px;
+}
+.drag-handle:active { cursor: grabbing; }
+.cat-card.dragging, .sub-item.dragging { opacity: 0.45; }
+.cat-header { cursor: grab; }
+.cat-header:active { cursor: grabbing; }
+.cat-caret { color: var(--text-secondary); font-size: 12px; }
+
+.sub-list {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.sub-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: grab;
+}
+.sub-item:active { cursor: grabbing; }
+.sub-item:last-child { border-bottom: none; }
+.sub-item:hover { background: #f6f8fc; }
+
+/* ==========================================================================
+   Modal（Google 风格对话框）
+   ========================================================================== */
+.modal-content {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(60, 64, 67, 0.15), 0 2px 4px rgba(60, 64, 67, 0.1);
+}
+.modal-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 20px 24px 14px;
+  border-radius: 16px 16px 0 0;
+}
+.modal-title { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.modal-body { padding: 12px 24px; }
+.modal-footer {
+  border-top: 1px solid var(--border-light);
+  padding: 14px 24px 20px;
+  justify-content: flex-end;
+  border-radius: 0 0 16px 16px;
+}
+.modal-backdrop.show { opacity: 0.4; }
+.btn-close { filter: none; }
+
+/* 批次表 */
 .batch-table { font-size: 0.9rem; }
 .batch-table td { vertical-align: middle; }
 .batch-table .batch-name { word-break: break-all; }
-#batchListArea::-webkit-scrollbar { width: 6px; }
-#batchListArea::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
 
-/* 分类管理：拖动排序 */
-.drag-handle { cursor: grab; color: #adb5bd; user-select: none; line-height: 1; padding: 0.25rem 0.35rem; }
-.drag-handle:active { cursor: grabbing; }
-.cat-card.dragging, .sub-item.dragging { opacity: 0.5; }
-.cat-header { cursor: grab; }
-.cat-header:active { cursor: grabbing; }
-.cat-caret { color: #6c757d; font-size: 0.8rem; }
-.sub-list { border: 1px solid #dee2e6; border-radius: 0.375rem; background: #fff; }
-.sub-item { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f1f3f5; cursor: grab; }
-.sub-item:active { cursor: grabbing; }
-.sub-item:last-child { border-bottom: none; }
-.sub-item:hover { background: #f8f9fa; }
+/* 滚动条 */
+#batchListArea, #dateList { scrollbar-width: thin; }
+#batchListArea::-webkit-scrollbar, #dateList::-webkit-scrollbar { width: 6px; height: 6px; }
+#batchListArea::-webkit-scrollbar-thumb, #dateList::-webkit-scrollbar-thumb {
+  background: #c8cace;
+  border-radius: 3px;
+}
+#batchListArea::-webkit-scrollbar-track, #dateList::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   数据管理页（Settings 风格）
+   ========================================================================== */
+.settings-card .card-body { padding: 24px; }
+.settings-desc { color: var(--text-secondary); font-size: 13.5px; }
+.segmented {
+  display: inline-flex;
+  background: #f1f3f4;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.segmented .form-check { margin: 0; }
+.segmented .form-check-input { display: none; }
+.segmented .form-check-label {
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+.segmented .form-check-input:checked + .form-check-label {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   其他
+   ========================================================================== */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 20px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.summary-number { font-size: 24px; font-weight: 500; color: var(--text-primary); }
+.text-total { font-size: 18px; font-weight: 500; }
+
+/* 历史页说明 */
+.page-desc { color: var(--text-secondary); }
+
+/* 通用间距微调 */
+.mb-4 { margin-bottom: 20px !important; }
+
+@media (max-width: 768px) {
+  .app-nav { margin-left: 0; margin-top: 4px; }
+  .toolbar-divider { display: none; }
+}

@@ -1,9 +1,10 @@
 <%- include('partials/header', { activePage: 'today' }) %>
 
-<div class="row mb-3 justify-content-center align-items-center">
+<div class="row mb-4 justify-content-center align-items-center g-2">
   <div class="col-auto">
     <div class="d-flex align-items-center flex-nowrap gap-2">
-      <span class="fw-semibold text-nowrap" id="pageTitle">今日记账</span>
+      <span class="page-title text-nowrap" id="pageTitle">今日记账</span>
+      <div class="toolbar-divider d-none d-sm-block"></div>
       <input type="date" id="billDate" class="form-control" value="<%= date %>" onchange="loadBill()">
     </div>
   </div>
@@ -11,12 +12,15 @@
 
 <div id="billContent" class="d-none">
   <!-- 收货支出区域 -->
-  <div class="card mb-4">
-    <div class="card-header bg-primary text-white"><strong>收货支出</strong></div>
+  <div class="card mb-4 module-strip strip-blue">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-blue"></span>
+      <span class="app-card-title">收货支出</span>
+    </div>
     <div class="card-body p-0">
       <div id="purchaseExpenseArea"></div>
     </div>
-    <div class="card-footer">
+    <div class="card-footer app-card-footer">
       <div class="row">
         <div class="col-6"><strong>收货总重量：</strong><span id="purchaseTotalWeight">0</span> kg</div>
         <div class="col-6"><strong>收货支出总额：</strong><span id="purchaseTotalAmount">0</span> 元</div>
@@ -25,54 +29,67 @@
   </div>
 
   <!-- 运营支出区域 -->
-  <div class="card mb-4">
-    <div class="card-header bg-info text-white"><strong>运营支出</strong></div>
+  <div class="card mb-4 module-strip strip-orange">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-orange"></span>
+      <span class="app-card-title">运营支出</span>
+    </div>
     <div class="card-body p-0">
       <div id="operationExpenseArea"></div>
     </div>
-    <div class="card-footer">
+    <div class="card-footer app-card-footer">
       <strong>运营支出总额：</strong><span id="operationTotalAmount">0</span> 元
     </div>
   </div>
 
   <!-- 卖货收入区域 -->
-  <div class="card mb-4">
-    <div class="card-header bg-success text-white"><strong>卖货收入</strong></div>
+  <div class="card mb-4 module-strip strip-green">
+    <div class="card-header app-card-header">
+      <span class="type-dot type-green"></span>
+      <span class="app-card-title">卖货收入</span>
+    </div>
     <div class="card-body p-0">
       <div id="salesIncomeArea"></div>
     </div>
-    <div class="card-footer">
+    <div class="card-footer app-card-footer">
       <strong>卖货收入总额：</strong><span id="salesTotalAmount">0</span> 元
     </div>
   </div>
 
-  <!-- 底部总览 -->
-  <div class="footer-totals">
-    <div class="row text-center">
-      <div class="col-3"><div>收货总重量</div><div class="summary-number"><span id="finalPurchaseWeight">0</span> kg</div></div>
-      <div class="col-3"><div>收货支出总额</div><div class="summary-number"><span id="finalPurchaseAmount">0</span> 元</div></div>
-      <div class="col-3"><div>运营支出总额</div><div class="summary-number"><span id="finalOperationAmount">0</span> 元</div></div>
-      <div class="col-3"><div>卖货收入总额</div><div class="summary-number"><span id="finalSalesAmount">0</span> 元</div></div>
+  <!-- 底部总览：Metric Card -->
+  <div class="metric-grid today-metrics">
+    <div class="metric-card">
+      <div class="metric-label">收货总重量</div>
+      <div class="metric-value"><span id="finalPurchaseWeight">0</span><span class="metric-unit">kg</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">收货支出总额</div>
+      <div class="metric-value"><span id="finalPurchaseAmount">0</span><span class="metric-unit">元</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">运营支出总额</div>
+      <div class="metric-value"><span id="finalOperationAmount">0</span><span class="metric-unit">元</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">卖货收入总额</div>
+      <div class="metric-value"><span id="finalSalesAmount">0</span><span class="metric-unit">元</span></div>
     </div>
   </div>
 
-  <div class="mt-3 mb-5">
+  <div class="mt-4 mb-5 d-flex flex-wrap align-items-center gap-2">
     <button class="btn btn-warning" onclick="calculateAll()">计算</button>
-    <button class="btn btn-primary ms-2" onclick="saveBill()">保存</button>
-    <button class="btn btn-outline-secondary ms-2" onclick="toggleShowHidden()">显示已隐藏分类</button>
+    <button class="btn btn-primary" onclick="saveBill()">保存</button>
+    <button class="btn btn-outline-secondary" onclick="toggleShowHidden()">显示已隐藏分类</button>
   </div>
 </div>
 
 <!-- 批次管理模态框 -->
 <div class="modal fade" id="batchManageModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 620px;">
-    <div class="modal-content border-0 shadow-lg">
-      <div class="modal-header bg-primary text-white border-0 px-4 pt-4 pb-3">
-        <h5 class="modal-title fw-bold">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="me-2 mb-1" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>
-          批次管理 — <span id="batchManageSubcategoryName"></span>
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">批次管理 — <span id="batchManageSubcategoryName"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
       </div>
       <div class="modal-body px-4 pt-3 pb-0">
         <div id="batchListArea" style="max-height: 320px; overflow-y: auto;"></div>

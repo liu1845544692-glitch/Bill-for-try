@@ -206,3 +206,20 @@ test('批次接口拒绝无效数值', async () => {
   const r3 = await req('POST', `/api/bills/2025-06-06/items/${item.id}/batches`, { name: 'X', weight: 0, amount: 0 });
   assert.strictEqual(r3.status, 400);
 });
+
+test('批次可不填名称，名称存为空字符串', async () => {
+  await req('POST', '/api/bills/2025-06-07');
+  const db = getDB();
+  const bill = db.prepare('SELECT * FROM daily_bills WHERE bill_date = ?').get('2025-06-07');
+  const sub = getSubByName('铜');
+  const item = db.prepare('SELECT * FROM bill_items WHERE bill_id = ? AND subcategory_id = ?').get(bill.id, sub.id);
+
+  const r = await req('POST', `/api/bills/2025-06-07/items/${item.id}/batches`, { weight: 12, amount: 120 });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.batch.name, '');
+
+  // 明细合计仍以批次为准正确重算
+  const itemAfter = db.prepare('SELECT * FROM bill_items WHERE id = ?').get(item.id);
+  assert.strictEqual(itemAfter.weight, 12);
+  assert.strictEqual(itemAfter.amount, 120);
+});

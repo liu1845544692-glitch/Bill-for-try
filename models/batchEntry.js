@@ -17,7 +17,7 @@ function getBatchById(id) {
 }
 
 // 返回受影响 bill_items 的 id（用于路由层在事务内重算 + 更新账单总计）
-function createBatchEntry(billItemId, { name, weight, amount }) {
+function createBatchEntry(billItemId, { name = '', weight, amount }) {
   const db = getDB();
   const now = new Date().toISOString();
   const uuid = generateUUID();

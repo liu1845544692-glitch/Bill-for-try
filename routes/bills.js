@@ -167,7 +167,6 @@ router.post('/:date/items/:itemId/batches', (req, res) => {
   if (itemError) return res.status(item ? 400 : 404).json({ error: itemError });
 
   const { name, weight, amount } = req.body;
-  if (!name) return res.status(400).json({ error: '批次名称不能为空' });
 
   const w = Number(weight);
   const a = Number(amount);

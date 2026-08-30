@@ -803,7 +803,6 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 /* 批次表 */
 .batch-table { font-size: 0.9rem; }
 .batch-table td { vertical-align: middle; }
-.batch-table .batch-name { word-break: break-all; }
 
 /* 滚动条 */
 #batchListArea, #dateList { scrollbar-width: thin; }

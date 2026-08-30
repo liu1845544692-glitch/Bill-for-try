@@ -95,9 +95,20 @@ function getBillItemsWithCategories(bill_id) {
   `).all(bill_id);
 }
 
+// 所有「有数据」的账单日期列表：只返回存在实际明细数据的日期
+// （重量/金额非零，或写了备注；批次记录已重算进明细的重量/金额，天然覆盖）
 function getAllBills() {
   const db = getDB();
-  return db.prepare('SELECT * FROM daily_bills ORDER BY bill_date DESC').all();
+  return db.prepare(`
+    SELECT b.* FROM daily_bills b
+    WHERE EXISTS (
+      SELECT 1 FROM bill_items bi
+      WHERE bi.bill_id = b.id
+        AND (bi.weight != 0 OR bi.amount != 0
+             OR (bi.note IS NOT NULL AND TRIM(bi.note) != ''))
+    )
+    ORDER BY b.bill_date DESC
+  `).all();
 }
 
 module.exports = { getBillByDate, getOrCreateBill, createBill, updateBillTotals, getBillItemsWithCategories, getAllBills };
